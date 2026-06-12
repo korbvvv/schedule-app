@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <!-- Таблица users -->
+    <changeSet id="1" author="student">
+        <createTable tableName="users">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="username" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="password" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="email" type="VARCHAR(255)">
+                <constraints unique="true"/>
+            </column>
+            <column name="full_name" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+
+    <!-- Таблица roles -->
+    <changeSet id="2" author="student">
+        <createTable tableName="roles">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- Таблица user_roles (связь many-to-many) -->
+    <changeSet id="3" author="student">
+        <createTable tableName="user_roles">
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="role_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        
+        <addForeignKeyConstraint baseTableName="user_roles" baseColumnNames="user_id"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_user_roles_user"/>
+                                 
+        <addForeignKeyConstraint baseTableName="user_roles" baseColumnNames="role_id"
+                                 referencedTableName="roles" referencedColumnNames="id"
+                                 constraintName="fk_user_roles_role"/>
+    </changeSet>
+
+    <!-- Таблица groups -->
+    <changeSet id="4" author="student">
+        <createTable tableName="groups">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="faculty" type="VARCHAR(255)"/>
+            <column name="year_of_study" type="INTEGER"/>
+        </createTable>
+    </changeSet>
+
+    <!-- Таблица teachers -->
+    <changeSet id="5" author="student">
+        <createTable tableName="teachers">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="department" type="VARCHAR(255)"/>
+            <column name="academic_degree" type="VARCHAR(255)"/>
+            <column name="user_id" type="BIGINT">
+                <constraints unique="true"/>
+            </column>
+        </createTable>
+        
+        <addForeignKeyConstraint baseTableName="teachers" baseColumnNames="user_id"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_teachers_user"/>
+    </changeSet>
+
+    <!-- Таблица subjects -->
+    <changeSet id="6" author="student">
+        <createTable tableName="subjects">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="hours_total" type="INTEGER"/>
+            <column name="description" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+
+    <!-- Таблица class_times -->
+    <changeSet id="7" author="student">
+        <createTable tableName="class_times">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="day_of_week" type="INTEGER"/>
+            <column name="lesson_number" type="INTEGER"/>
+            <column name="start_time" type="TIME"/>
+            <column name="end_time" type="TIME"/>
+            <column name="room" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+
+    <!-- Таблица students -->
+    <changeSet id="8" author="student">
+        <createTable tableName="students">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="student_card_number" type="VARCHAR(255)"/>
+            <column name="user_id" type="BIGINT">
+                <constraints unique="true"/>
+            </column>
+            <column name="group_id" type="BIGINT"/>
+        </createTable>
+        
+        <addForeignKeyConstraint baseTableName="students" baseColumnNames="user_id"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_students_user"/>
+                                 
+        <addForeignKeyConstraint baseTableName="students" baseColumnNames="group_id"
+                                 referencedTableName="groups" referencedColumnNames="id"
+                                 constraintName="fk_students_group"/>
+    </changeSet>
+
+    <!-- Таблица schedules -->
+    <changeSet id="9" author="student">
+        <createTable tableName="schedules">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="semester" type="INTEGER"/>
+            <column name="academic_year" type="VARCHAR(255)"/>
+            <column name="group_id" type="BIGINT"/>
+            <column name="teacher_id" type="BIGINT"/>
+            <column name="subject_id" type="BIGINT"/>
+            <column name="class_time_id" type="BIGINT"/>
+        </createTable>
+        
+        <addForeignKeyConstraint baseTableName="schedules" baseColumnNames="group_id"
+                                 referencedTableName="groups" referencedColumnNames="id"
+                                 constraintName="fk_schedules_group"/>
+                                 
+        <addForeignKeyConstraint baseTableName="schedules" baseColumnNames="teacher_id"
+                                 referencedTableName="teachers" referencedColumnNames="id"
+                                 constraintName="fk_schedules_teacher"/>
+                                 
+        <addForeignKeyConstraint baseTableName="schedules" baseColumnNames="subject_id"
+                                 referencedTableName="subjects" referencedColumnNames="id"
+                                 constraintName="fk_schedules_subject"/>
+                                 
+        <addForeignKeyConstraint baseTableName="schedules" baseColumnNames="class_time_id"
+                                 referencedTableName="class_times" referencedColumnNames="id"
+                                 constraintName="fk_schedules_class_time"/>
+    </changeSet>
+
+</databaseChangeLog>
